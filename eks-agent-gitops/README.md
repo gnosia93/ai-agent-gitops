@@ -20,6 +20,7 @@
 
 ![](https://github.com/gnosia93/ai-agent-gitops/blob/main/images/eks-agent-gitops-2.jpg)
 
+"selfHeal은 Git에 정의되지 않은 모든 클러스터 직접 수정을 Drift로 간주해 즉시 원상복구합니다. 따라서 운영 에이전트는 클러스터를 직접 고치는 대신, 읽기 전용(read-only) 권한으로 원인을 분석하고 반드시 Git PR과 사람의 승인을 거쳐 안전하게 변경 사항을 배포해야 합니다."
 
 ## 아젠다 (약 3시간 40분)
 
