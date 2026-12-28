@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-app
+  namespace: argocd
+  labels:
+    agent.ops/watch: "true" # 운영 에이전트가 감시하는 앱
+spec:
+  project: default
+  source:
+    repoURL: http://gitea-http.gitea.svc.cluster.local:3000/workshop/agentops-eks-gitops.git
+    targetRevision: main
+    path: gitops/workloads/sample-app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true # kubectl 로 바꾼 것은 Git 상태로 되돌린다 (drift 제거)
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,23 @@
+# orders 서비스의 desired state.
+# 이 파일이 main 에 병합되면 reconciler 가 1분 안에 ECS 에 반영한다.
+# 네트워크·IAM·Target Group·Secret 연결은 플랫폼 팀(Terraform)이 관리하고, 여기서는 이름으로만 참조한다.
+name: orders
+desiredCount: 2
+cpu: 256
+memory: 512
+taskRole: orders # → SSM /agentops-ecs/iam/task-role/orders
+loadBalancer:
+  targetGroup: orders # → SSM /agentops-ecs/alb/tg/orders
+  containerPort: 8080
+container:
+  image: __ECR_REGISTRY__/agentops-ecs/orders:v1
+  port: 8080
+  readonlyRootFilesystem: true
+  environment:
+    VERSION: v1
+    PAYMENT_API_URL: http://payments.agentops.local:8080
+    ALLOC_MB: "32"
+deployment:
+  minimumHealthyPercent: 100
+  maximumPercent: 200
+  circuitBreaker: true # 배포 실패 시 이전 Task Definition 으로 자동 롤백

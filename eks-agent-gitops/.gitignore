@@ -1,0 +1,8 @@
+.terraform/
+*.tfstate*
+.terraform.lock.hcl
+__pycache__/
+.venv/
+.pytest_cache/
+.claude/.cc-writes/
+infra/terraform.tfvars
