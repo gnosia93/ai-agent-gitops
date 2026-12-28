@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "ecs": {
+      "command": "uvx",
+      "args": ["--from", "awslabs.ecs-mcp-server@latest", "--with", "fastmcp==3.2.*", "ecs-mcp-server"],
+      "env": {
+        "AWS_REGION": "ap-northeast-2",
+        "FASTMCP_LOG_LEVEL": "ERROR",
+        "ALLOW_WRITE": "false",
+        "ALLOW_SENSITIVE_DATA": "true"
+      }
+    }
+  }
+}

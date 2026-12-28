@@ -1,0 +1,31 @@
+# 운영 에이전트 자신의 desired state. 에이전트를 켜고 끄는 것, PR 생성을 허용하는 것도 PR 로 한다.
+# 에이전트의 허용 경로(AGENT_ALLOWED_PATHS)는 deploy/orders/ 뿐이므로 에이전트는 이 파일을 바꿀 수 없다.
+name: ops-agent
+desiredCount: 0 # Module 05 에서 PR 로 1 로 올린다
+cpu: 512
+memory: 1024
+taskRole: ops-agent # → 읽기 전용 + Bedrock 호출 권한
+container:
+  image: __ECR_REGISTRY__/agentops-ecs/ops:v1
+  command: ["ops_agent", "watch"]
+  readonlyRootFilesystem: true
+  writablePaths: ["/tmp"] # Python/SDK 임시 파일. Fargate 태스크 임시 스토리지 볼륨으로 마운트
+  environment:
+    AWS_REGION: ap-northeast-2
+    ECS_CLUSTER: agentops-ecs
+    AGENT_PROVIDER: bedrock
+    AGENT_MODEL: global.anthropic.claude-opus-5-5 # 계정이 30일 데이터 보존을 허용하면 claude-opus-5-6 으로
+    AGENT_FALLBACK_MODEL: global.anthropic.claude-opus-4-8
+    AGENT_EFFORT: high
+    GITEA_URL: http://gitea.agentops.local:3000
+    GITEA_OWNER: workshop
+    GITEA_REPO: agentops-ecs-gitops
+    AGENT_ALLOWED_PATHS: deploy/orders/
+    AGENT_WATCH_INTERVAL_S: "60"
+    AGENT_DRY_RUN: "true" # 동작을 확인한 뒤 PR 로 "false" 로 바꾼다 (Module 05)
+  secrets:
+    GITEA_TOKEN: gitea-agent-token # → SSM /agentops-ecs/secrets/gitea-agent-token (Secrets Manager ARN)
+deployment:
+  minimumHealthyPercent: 0 # 단일 인스턴스: 새 태스크 전에 이전 태스크를 내려 중복 조사를 막는다
+  maximumPercent: 100
+  circuitBreaker: true

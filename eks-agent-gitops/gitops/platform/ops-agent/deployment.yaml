@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ops-agent
+  labels:
+    app: ops-agent
+spec:
+  # 처음에는 0. Module 05 에서 PR 로 1 로 올린다. watch 루프는 단일 인스턴스여야 한다 (중복 조사 방지)
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ops-agent
+  template:
+    metadata:
+      labels:
+        app: ops-agent
+    spec:
+      serviceAccountName: ops-agent
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: ops-agent
+          args: ["watch"]
+          env:
+            - name: AWS_REGION
+              value: ap-northeast-2
+            - name: AGENT_PROVIDER
+              value: bedrock
+            - name: AGENT_MODEL
+              value: global.anthropic.claude-opus-5-5 # 계정이 30일 데이터 보존을 허용하면 claude-opus-5-6 으로
+            - name: AGENT_FALLBACK_MODEL
+              value: global.anthropic.claude-opus-4-8
+            - name: AGENT_EFFORT
+              value: high
+            - name: GITEA_URL
+              value: http://gitea-http.gitea.svc.cluster.local:3000
+            - name: GITEA_OWNER
+              value: workshop
+            - name: GITEA_REPO
+              value: agentops-eks-gitops
+            - name: GITEA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ops-agent-gitea # Git 에 넣지 않는다. Module 05 에서 kubectl 로 직접 생성
+                  key: token
+            - name: AGENT_ALLOWED_PATHS
+              value: gitops/workloads/
+            - name: AGENT_WATCH_INTERVAL_S
+              value: "60"
+            # 처음에는 dry-run 으로 띄우고, 동작을 확인한 뒤 PR 로 "false" 로 바꾼다 (Module 05)
+            - name: AGENT_DRY_RUN
+              value: "true"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp # 루트 FS 는 읽기 전용. Python/SDK 가 쓰는 임시 파일용
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

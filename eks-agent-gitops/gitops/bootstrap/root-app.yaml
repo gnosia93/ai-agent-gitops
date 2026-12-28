@@ -1,0 +1,20 @@
+# App of Apps: gitops/apps 아래의 Application 들을 Argo CD 가 관리하게 한다.
+# 이 파일만 사람이 kubectl apply 하고, 이후 모든 변경은 Git PR 로만 일어난다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://gitea-http.gitea.svc.cluster.local:3000/workshop/agentops-eks-gitops.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

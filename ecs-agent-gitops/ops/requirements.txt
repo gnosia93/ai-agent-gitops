@@ -1,0 +1,4 @@
+anthropic[bedrock]>=2.25,<3
+boto3>=1.35
+PyYAML>=6
+requests>=2.32
