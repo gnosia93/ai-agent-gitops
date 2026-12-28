@@ -18,6 +18,8 @@
 
 ## 아키텍처
 
+![](https://github.com/gnosia93/ai-agent-gitops/blob/main/images/eks-agent-gitops.jpg)
+
 ```mermaid
 flowchart LR
   subgraph AWS["AWS (ap-northeast-2)"]
