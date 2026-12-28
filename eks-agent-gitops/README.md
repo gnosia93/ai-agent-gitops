@@ -18,7 +18,7 @@
 
 ## 아키텍처
 
-![](https://github.com/gnosia93/ai-agent-gitops/blob/main/images/eks-agent-gitops-1.jpg)
+![](https://github.com/gnosia93/ai-agent-gitops/blob/main/images/eks-agent-gitops-2.jpg)
 
 
 ## 아젠다 (약 3시간 40분)
