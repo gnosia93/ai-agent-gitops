@@ -20,29 +20,6 @@
 
 ![](https://github.com/gnosia93/ai-agent-gitops/blob/main/images/eks-agent-gitops-1.jpg)
 
-```mermaid
-flowchart LR
-  subgraph AWS["AWS (ap-northeast-2)"]
-    BR["Amazon Bedrock<br/>Claude Opus 5.5"]
-    subgraph EKS["EKS Auto Mode"]
-      subgraph GITEA["Gitea (GitOps 저장소)"]
-        MAIN["main (보호됨)<br/>gitops/**"]
-        PR["PR ops-agent/*<br/>작성자: ops-agent"]
-        PR -->|"사람 승인 · 병합"| MAIN
-      end
-      ARGO["Argo CD<br/>automated sync + selfHeal"]
-      APP["shop/orders"]
-      AG["ops-agent (watch)<br/>read-only ClusterRole<br/>Pod Identity"]
-    end
-  end
-
-  MAIN -->|pull| ARGO --> APP
-  AG -->|"get/list/logs (읽기만)"| APP
-  AG -->|"조회"| ARGO
-  AG <-->|"InvokeModel"| BR
-  AG -->|"브랜치 · 커밋 · PR / Issue"| PR
-  WS["작업용 EC2<br/>Claude Code + EKS MCP"] -.->|"대화형 조사 · PR"| PR
-```
 
 ## 아젠다 (약 3시간 40분)
 
